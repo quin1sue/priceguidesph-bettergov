@@ -1,6 +1,6 @@
 # PriceGuides Documentation
 
-> **Status:** Living index · **Last reviewed:** 2026-12-21
+> **Status:** Living index · **Last reviewed:** 2026-12-22
 
 This folder is the source of truth for how PriceGuides is designed, operated, and changed. Documentation is versioned with the code and is part of the definition of done.
 
@@ -22,6 +22,7 @@ This folder is the source of truth for how PriceGuides is designed, operated, an
 | Review security posture | [Security](security.md) |
 | Understand a term | [Glossary](glossary.md) |
 | See what is planned | [Roadmap](roadmap.md) |
+| Track the active optimization slices | [Milestone 1 — Performance and data access](milestones/0001-performance-and-data-access.md) |
 | Use an AI coding agent | [AGENTS.md](../AGENTS.md) |
 
 ---
@@ -46,6 +47,8 @@ docs/
 ├── specs/
 │   ├── README.md                 # SDD lifecycle and agent contract
 │   └── template.md               # Feature spec template
+├── milestones/
+│   └── 0001-performance-and-data-access.md  # Active milestone and slices
 ├── data-sources.md               # Provenance, cadence, licensing caveats
 ├── development.md                # Setup, commands, common tasks
 ├── operations.md                 # Deploy, cron, runbooks, backfills

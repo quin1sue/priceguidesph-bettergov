@@ -66,7 +66,8 @@ pnpm run deploy               # Cloudflare deploy
 pnpm run cf-typegen           # generate binding types
 pnpm run import:bn            # generate migrations/YYYY_MM_bn.sql
 pnpm run import:construction  # generate migrations/YYYY_MM_construction.sql
-pnpm exec tsc --noEmit        # type-check
+pnpm test                     # Vitest unit tests
+pnpm exec tsc --noEmit        # type-check (TypeScript dev dependency)
 ```
 
 ### Frontend (`frontend/`)
@@ -79,7 +80,7 @@ pnpm run build
 pnpm exec tsc --noEmit        # type-check
 ```
 
-There is currently **no automated test suite**. Do not claim tests pass unless you actually ran a check. If you add tests, document the command in `docs/development.md`.
+The backend has a small Vitest unit test suite (`pnpm test` in `ekono-backend/`); there is **no CI and no frontend test suite yet**. Do not claim tests pass unless you actually ran a check. If you add tests, document the command in `docs/development.md`.
 
 ### Database (from `ekono-backend/`)
 
@@ -189,7 +190,7 @@ A change is done only when:
 - **`drugprice` returns HTTP 202**, not 200. It is included in `cacheableStatusCodes`; keep clients tolerant of both.
 - **The construction API supports pagination and server-side filters, but the current frontend does not send them.** Do not assume the UI exercises the full API.
 - **Sitemap coverage is incomplete.** `bn-prices` and `construction-prices` are not in `sitemap.ts` yet. See the roadmap.
-- **No CI or test suite is configured.** Verification is manual until the roadmap item lands.
+- **No CI is configured.** The backend has a small Vitest unit suite (`pnpm test`); everything else is verified manually until the roadmap item lands.
 
 ---
 
@@ -200,6 +201,7 @@ A change is done only when:
 | System overview and component boundaries | `docs/architecture/` |
 | Durable technical decisions | `docs/decisions/NNNN-*.md` |
 | Feature specs and acceptance criteria | `docs/specs/NNNN-*.md` |
+| Milestone plans and slice breakdowns | `docs/milestones/NNNN-*.md` |
 | API contracts | `docs/api/README.md` |
 | Source provenance and caveats | `docs/data-sources.md` |
 | Local setup and commands | `docs/development.md` |

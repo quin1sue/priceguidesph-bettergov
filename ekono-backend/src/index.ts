@@ -18,6 +18,7 @@ import { cache } from "hono/cache";
 import { PriceGroup } from "./lib/types/market-types";
 import { FuelType, FuelSection, FuelItem } from "./lib/types/petrol-types";
 import { isIsoDate } from "./lib/utils/report-date";
+import { groupChildrenByParent } from "./lib/utils/group-children";
 
 export type Bindings = {
   MY_DB: D1Database;
@@ -191,21 +192,25 @@ app.get("/market", async (c) => {
       .all<{ report_date: string }>();
     const dateData = dates.results.map((row) => row.report_date);
 
-    const commodities = await db
+    const commoditiesResult = await db
       .prepare(`SELECT id, commodity FROM PriceCommodity WHERE group_id = ?`)
       .bind(priceGroup.id)
-      .all();
+      .all<{ id: string; commodity: string }>();
 
-    const commoditiesWithItems = await Promise.all(
-      commodities.results.map(async (commodity) => {
-        const items = await db
-          .prepare(
-            `SELECT specification, price FROM PriceItem WHERE commodity_id = ?`,
-          )
-          .bind(commodity.id)
-          .all();
-        return { ...commodity, items: items.results };
-      }),
+    const itemsResult = await db
+      .prepare(
+        `SELECT commodity_id, specification, price
+         FROM PriceItem
+         WHERE commodity_id IN (SELECT id FROM PriceCommodity WHERE group_id = ?)`,
+      )
+      .bind(priceGroup.id)
+      .all<{ commodity_id: string; specification: string; price: number }>();
+
+    const commoditiesWithItems = groupChildrenByParent(
+      commoditiesResult.results,
+      itemsResult.results,
+      (item) => item.commodity_id,
+      (item) => ({ specification: item.specification, price: item.price }),
     );
 
     return c.json(
@@ -271,20 +276,20 @@ app.get("/fuel-prices", async (c) => {
       .bind(fuelType.id)
       .all<FuelSection>();
 
-    const sections = await Promise.all(
-      sectionsResult.results.map(async (section) => {
-        const itemsResult = await db
-          .prepare(
-            `SELECT specification, value FROM FuelItem WHERE section_id = ?`,
-          )
-          .bind(section.id)
-          .all<FuelItem>();
+    const itemsResult = await db
+      .prepare(
+        `SELECT section_id, specification, value
+         FROM FuelItem
+         WHERE section_id IN (SELECT id FROM FuelSection WHERE fuel_id = ?)`,
+      )
+      .bind(fuelType.id)
+      .all<FuelItem & { section_id: string }>();
 
-        return {
-          ...section,
-          items: itemsResult.results,
-        };
-      }),
+    const sections = groupChildrenByParent(
+      sectionsResult.results,
+      itemsResult.results,
+      (item) => item.section_id,
+      (item) => ({ specification: item.specification, value: item.value }),
     );
 
     return c.json(

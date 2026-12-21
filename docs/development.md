@@ -1,6 +1,6 @@
 # Development Guide
 
-> **Status:** Living document · **Last reviewed:** 2026-12-21
+> **Status:** Living document · **Last reviewed:** 2026-12-22
 
 Local setup, commands, imports, and verification for the PriceGuides monorepo.
 
@@ -68,6 +68,7 @@ From `ekono-backend/`:
 | `pnpm run cf-typegen` | Generate Cloudflare binding types |
 | `pnpm run import:bn` | Generate SQL from a BN CSV |
 | `pnpm run import:construction` | Generate SQL from a construction CSV |
+| `pnpm test` | Run Vitest unit tests |
 | `pnpm exec tsc --noEmit` | Type-check |
 
 ### DTI imports
@@ -113,6 +114,7 @@ Before finishing a change:
 # Backend
 cd ekono-backend
 pnpm exec tsc --noEmit
+pnpm test
 # plus a manual route/script check when behavior changed
 
 # Frontend
@@ -121,7 +123,11 @@ pnpm run lint
 pnpm run build
 ```
 
-There is currently **no automated test suite**. Do not claim tests pass unless you ran a check. If you add tests, add the command here and to `AGENTS.md`.
+Backend unit tests run with Vitest (`ekono-backend/src/**/*.test.ts`). There is **no CI and no frontend test suite yet**. Do not claim tests pass unless you ran them. If you add test commands, update this section and `AGENTS.md`.
+
+### Local API verification fixture
+
+`ekono-backend/fixtures/market-fuel-baseline.sql` is a local-only fixture for market/fuel read-path checks (never apply to remote). See the [S0 baseline](milestones/0001-s0-baseline.md) for commands and expected measurements.
 
 ### Manual API checks
 

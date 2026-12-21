@@ -1,8 +1,10 @@
 # Roadmap
 
-> **Status:** Planning document · **Last reviewed:** 2026-12-21
+> **Status:** Planning document · **Last reviewed:** 2026-12-22
 
 This is a sequenced list of known gaps and candidate work, not a commitment or a schedule. Non-trivial items should become specs in [`docs/specs/`](specs/README.md) before implementation.
+
+**Active milestone:** [Milestone 1 — Performance and data-access hardening](milestones/0001-performance-and-data-access.md) turns the 2026-12-22 review into slices S0–S9. Each slice needs its own `Approved` spec before implementation.
 
 ---
 
@@ -20,6 +22,7 @@ This is a sequenced list of known gaps and candidate work, not a commitment or a
 
 | Item | Why | Notes |
 | --- | --- | --- |
+| **Milestone 1 performance slices** | Eliminate N+1 queries, overfetching, write amplification, and index mismatches from the 2026-12-22 review | S0 completed and S1 verified; S2–S9 planned in [milestones/0001-performance-and-data-access.md](milestones/0001-performance-and-data-access.md) |
 | **Documentation baseline** | Give humans and agents reliable context | This change: `docs/`, ADRs, specs workflow, `AGENTS.md`, updated package READMEs |
 | **Prime Commodities (PC) dataset** | The CSV already exists; users expect parity with BN | Needs spec, migration, importer, API, frontend category, sitemap |
 | **Transactional/batched ingestion** | Prevent partial reports and reduce D1 calls | Use `db.batch()` for parent/child inserts |
@@ -61,9 +64,16 @@ This is a sequenced list of known gaps and candidate work, not a commitment or a
 
 | Spec | Scope | Status |
 | --- | --- | --- |
+| [0001-read-path-query-consolidation.md](specs/0001-read-path-query-consolidation.md) | Milestone S1: remove N+1 in `/market` and `/fuel-prices` | Verified |
+| `NNNN-report-uniqueness-and-dedupe.md` | Milestone S2: unique report constraints and duplicate-check cleanup | Not started |
+| `NNNN-transactional-batch-ingestion.md` | Milestone S3: batched cron writes and resilient fuel orchestration | Not started |
+| `NNNN-dti-index-and-query-tuning.md` | Milestone S4: DTI indexes, query shape, date-list reuse, search guardrails | Not started |
+| `NNNN-indicator-payload-efficiency.md` | Milestone S5: lightweight indicator metadata/batch endpoints | Not started |
+| `NNNN-dti-server-driven-filtering.md` | Milestone S6: server-driven construction and BN filters/pagination | Not started |
+| `NNNN-static-payload-and-fetch-caching.md` | Milestone S7: drugprice precompute and frontend fetch/cache hygiene | Not started |
+| `NNNN-data-correctness-follow-ups.md` | Milestone S8: null economic values, country filter, pagination edges | Not started |
+| `NNNN-dti-import-and-storage-normalization.md` | Milestone S9: import batching and storage-normalization decision | Decision-gated |
 | `NNNN-prime-commodities.md` | Ingest and expose the DTI nationwide PC CSV | Not started |
-| `NNNN-transactional-ingestion.md` | Batch inserts + unique constraints + cleanup | Not started |
-| `NNNN-construction-pagination.md` | Server-driven filters/pagination in the UI | Not started |
 | `NNNN-testing-and-ci.md` | Test strategy, CI workflow, verification gates | Not started |
 
 Create the spec file first, set status `Draft`, and get approval before implementation.
@@ -72,10 +82,9 @@ Create the spec file first, set status `Draft`, and get approval before implemen
 
 ## 6. Known gaps (reference)
 
-- No automated tests or CI.
+- No CI; backend has a small Vitest unit suite (started with Milestone S1).
 - Market/fuel duplicate checks are not constraints; races possible.
 - Scraped inserts are not transactional; partial reports possible.
-- N+1 queries in `/market` and `/fuel-prices`.
 - Sequential per-row inserts in cron jobs.
 - Construction UI does not use server-side pagination/filters.
 - Sitemap omits `bn-prices` and `construction-prices`.
@@ -93,6 +102,7 @@ Create the spec file first, set status `Draft`, and get approval before implemen
 
 | Date | Change |
 | --- | --- |
+| 2026-12-22 | Milestone 1 S0 baseline recorded and S1 read-path query consolidation verified (`/market`, `/fuel-prices` now 4 D1 statements); added backend Vitest setup + unit tests |
 | 2026-12-21 | Consolidated documentation under `docs/`; added architecture, ADRs, SDD specs, operations/security/development docs, and `AGENTS.md` |
 
 ---

@@ -1,6 +1,6 @@
 # Backend Architecture
 
-> **Status:** Living document · **Last reviewed:** 2026-12-21
+> **Status:** Living document · **Last reviewed:** 2026-12-22
 
 The backend is a Hono application on Cloudflare Workers. It exposes read-only JSON endpoints, serves two embedded reference datasets, and runs scheduled ingestion jobs against D1.
 
@@ -107,7 +107,7 @@ ISO `YYYY-MM-DD` strings sort chronologically, so no date functions are needed.
 
 **Nested children**
 
-Market and fuel handlers fetch parents, then loop over children with `Promise.all` (one query per commodity/section). BN and construction fetch one flat result set and group it in JS with `Map` (insertion order preserves SQL ordering).
+Market and fuel handlers fetch the parent rows once, then fetch all child rows for the report in one bounded query (`WHERE ... IN (SELECT ... WHERE parent_foreign_key = ?)`), and attach children with `groupChildrenByParent()` (`src/lib/utils/group-children.ts`). Each successful request executes 4 D1 statements regardless of child count. BN and construction fetch one flat result set and group it in JS with `Map` (insertion order preserves SQL ordering).
 
 **Construction filters**
 
@@ -139,11 +139,12 @@ if (searchParam) {
 
 **Known performance gaps**
 
-- Market and fuel handlers have an N+1 query pattern (one child query per parent).
+- Regex/semantic search in `/construction-prices` uses leading-wildcard `LIKE` and triggers both `COUNT(*)` and the page query.
 - Cron inserts execute one D1 statement per row, sequentially.
 - A failed multi-row insert can leave a partially written report because there is no transaction/batch wrapper.
+- DTI page responses re-query the distinct report-period list instead of reusing a cached list.
 
-These are tracked in [roadmap.md](../roadmap.md); future work should use `db.batch()` and/or joins.
+Market and fuel N+1 queries were removed in Milestone 1 S1 ([spec 0001](../specs/0001-read-path-query-consolidation.md)). Remaining items are tracked in the [milestone plan](../milestones/0001-performance-and-data-access.md) and [roadmap.md](../roadmap.md).
 
 ---
 

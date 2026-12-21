@@ -41,6 +41,7 @@ The local D1 database, cache, and rate limiter are emulated by Wrangler. Local s
 | `pnpm run cf-typegen` | Generate Cloudflare binding types |
 | `pnpm run import:bn` | Generate SQL from a DTI BN CSV |
 | `pnpm run import:construction` | Generate SQL from a DTI construction CSV |
+| `pnpm test` | Run Vitest unit tests |
 | `pnpm exec tsc --noEmit` | Type-check |
 
 ### DTI imports
@@ -65,6 +66,7 @@ Generated import files are data loads, not schema migrations.
 
 ```text
 ekono-backend/
+├── fixtures/                   # Local-only verification SQL fixtures (never remote)
 ├── migrations/                 # 000N schema migrations + generated data loads
 ├── src/
 │   ├── index.ts                # HTTP routes + scheduled handler
@@ -73,7 +75,7 @@ ekono-backend/
 │   │   ├── middleware/         # Rate limiter
 │   │   ├── triggers/           # Cron orchestration + inserts
 │   │   ├── types/              # Backend types
-│   │   └── utils/              # Date normalization
+│   │   └── utils/              # Date normalization, child grouping (+ unit tests)
 │   ├── metadata/               # World Bank metadata CSV
 │   ├── scripts/                # Import generators + scraper debug script
 │   └── services/functions/     # Scrapers, PDF parsers, economic decoder

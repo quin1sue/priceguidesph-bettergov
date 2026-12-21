@@ -1,6 +1,6 @@
 # Specs (Spec-Driven Development)
 
-> **Status:** Living process · **Last reviewed:** 2026-12-21
+> **Status:** Living process · **Last reviewed:** 2026-12-22
 
 A spec defines **what** a change must accomplish and **how we will know it works**, before code is written. Specs give humans and AI agents the same scope, constraints, and acceptance criteria.
 
@@ -52,7 +52,7 @@ A spec may be small. One page is fine if it captures the problem, scope, design,
 - Link related ADRs, architecture docs, and issues.
 - Keep the status and “Last updated” fields current.
 
-There are no active feature specs yet. Candidate work is listed in [roadmap.md](../roadmap.md).
+The first feature spec is [0001-read-path-query-consolidation.md](0001-read-path-query-consolidation.md) (Verified); remaining candidate work is listed in [roadmap.md](../roadmap.md) and the active optimization slices in [Milestone 1](../milestones/0001-performance-and-data-access.md).
 
 ---
 
