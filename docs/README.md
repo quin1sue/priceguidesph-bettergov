@@ -1,68 +1,96 @@
-# Price Guides by BetterGovPh
+# PriceGuides Documentation
 
-**PriceGuides** is an economic and financial data platform designed to promote transparency and awareness. It collects, parses, and shares financial and economic information such as gas prices, market prices, currency exchange rates, and more.
+> **Status:** Living index · **Last reviewed:** 2026-12-21
 
----
-
-## Features
-
-- Scrapes economic and financial data from trusted sources
-- Parses PDF documents to extract structured data
-- Provides data via API endpoints for easy access
-- Focus on transparency and public awareness
----
-
-## Frontend:
-
-- [Next.js](https://nextjs.org/) – Frontend and API routes
-- [Cheerio](https://cheerio.js.org/) – Web scraping PDFs and data
-- [TypeScript](https://www.typescriptlang.org/) – Type-safe code
-- [Vercel](https://vercel.com/) – Hosting and deployment
-- [pdfjs-serverless](https://www.npmjs.com/package/pdfjs-serverless/v/0.5.0) – PDF parsing library
-- [ShadcnUI](https://ui.shadcn.com/) - Reusable Component
-- [Recharts](https://recharts.github.io/) - Chart Components
-
-## Backend
-
-- [Hono](https://hono.dev/)
-- [SQLite](https://sqlite.org/) - Database
-- [D1](https://developers.cloudflare.com/d1/) - DB Hosting
-- [Workers](https://workers.cloudflare.com/) - Hosting
+This folder is the source of truth for how PriceGuides is designed, operated, and changed. Documentation is versioned with the code and is part of the definition of done.
 
 ---
 
-### Folder
-```bash
-.
-├── ./ekono-backend -- backend directory  [Hono.js]
-└── ./frontend      -- frontend directory [Next.js]
+## Start here
+
+| If you want to… | Read |
+| --- | --- |
+| Understand the whole system | [Architecture overview](architecture/README.md) |
+| Work on the API or cron jobs | [Backend](architecture/backend.md) |
+| Work on the Next.js app | [Frontend](architecture/frontend.md) |
+| Understand scraping and imports | [Data pipelines](architecture/data-pipelines.md) |
+| Change the database | [Database](architecture/database.md) |
+| Call or extend the API | [API reference](api/README.md) |
+| Know where data comes from | [Data sources](data-sources.md) |
+| Set up the project locally | [Development](development.md) |
+| Deploy, monitor, or fix data | [Operations](operations.md) |
+| Review security posture | [Security](security.md) |
+| Understand a term | [Glossary](glossary.md) |
+| See what is planned | [Roadmap](roadmap.md) |
+| Use an AI coding agent | [AGENTS.md](../AGENTS.md) |
+
+---
+
+## Documentation map
+
+```text
+docs/
+├── README.md                     # This index
+├── architecture/
+│   ├── README.md                 # System context, topology, request lifecycle
+│   ├── backend.md                # Hono routes, middleware, cron, D1 access
+│   ├── frontend.md               # App Router, data fetching, caching, UI state
+│   ├── data-pipelines.md         # End-to-end ingestion for every dataset
+│   └── database.md               # ERD, tables, indexes, migrations
+├── api/
+│   └── README.md                 # HTTP contract and examples
+├── decisions/
+│   ├── README.md                 # ADR process and index
+│   ├── template.md               # ADR template
+│   └── 0001-… 0009-…             # Accepted decisions
+├── specs/
+│   ├── README.md                 # SDD lifecycle and agent contract
+│   └── template.md               # Feature spec template
+├── data-sources.md               # Provenance, cadence, licensing caveats
+├── development.md                # Setup, commands, common tasks
+├── operations.md                 # Deploy, cron, runbooks, backfills
+├── security.md                   # Secrets, CORS, rate limits, SQL safety
+├── glossary.md                   # Domain and technical terms
+└── roadmap.md                    # Sequenced gaps and candidate work
 ```
-## Installation
 
-1. **Clone the repository**
+---
 
-```bash
-git clone https://github.com/quin1sue/priceguidesph-bettergov.git
-cd <your_directory>
+## Spec-Driven Development (SDD)
+
+This project uses a lightweight SDD loop:
+
+```mermaid
+flowchart LR
+    A[Problem / idea] --> B[Spec in docs/specs]
+    B --> C{Approved?}
+    C -- No --> A
+    C -- Yes --> D[ADR if decision is durable]
+    D --> E[Implement + verify]
+    E --> F[Update docs + spec status]
+    F --> G[Verified]
 ```
 
-### DOCS
+1. **Spec** — define the problem, requirements, and acceptance criteria in [`specs/`](specs/README.md).
+2. **Decide** — record hard-to-reverse choices in [`decisions/`](decisions/README.md).
+3. **Implement** — keep changes small and within the approved scope.
+4. **Verify** — run the commands in [development.md](development.md), record evidence.
+5. **Document** — update architecture, API, data, and operations docs in the same change.
 
-- Backend [DOCS](https://github.com/quin1sue/priceguidesph-bettergov/blob/main/ekono-backend/README.md)
-- Frontend [DOCS](https://github.com/quin1sue/priceguidesph-bettergov/blob/main/frontend/Readme.MD)
+The spec says **what and why**. The ADR says **which durable decision was made and why**. The architecture docs say **how the system works today**. The roadmap says **what comes next**.
 
-### Contributing
+---
 
-Contributions are welcome!
+## Document conventions
 
-1. Fork the repository
-2. Create a new branch: `git checkout -b feature-name`
-3. Make your changes
-4. Commit your work: git commit -m "Add feature"
-5. Push to the branch: `git push origin feature-name`
-6. Create a Pull Request
+- Every living document starts with a **Status** and **Last reviewed** line.
+- ADRs are immutable once accepted; supersede rather than rewrite.
+- Specs use a status lifecycle: `Draft → Approved → In progress → Verified` (or `Superseded` / `Rejected`).
+- Use relative links so documents work on GitHub and in editors.
+- Prefer Mermaid diagrams for flows and ERDs; keep them small enough to read.
+- Record uncertainty as an **Open question**; never invent a source, schedule, or contract.
+- When code and docs disagree, treat it as a bug. Fix the docs or the code, and note the change.
 
-### Join the BetterGovPh Community
+## Ownership
 
-- [Discord](https://discord.gg/RpYZyCupuj)
-- [Facebook](https://www.facebook.com/bettergovph)
+Maintainers own the accuracy of these documents. Any contributor changing behavior is expected to update the relevant document in the same pull request.
